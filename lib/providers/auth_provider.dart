@@ -148,6 +148,27 @@ debugPrint("Login email = ${email.trim()}");
 
 
   // =========================
+  // UPDATE NAME
+  // =========================
+  Future<bool> updateName(String newName) async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return false;
+
+      await _firestore.collection('users').doc(user.uid).update({
+        'name': newName.trim(),
+      });
+
+      _userName = newName.trim();
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('Update name error: $e');
+      return false;
+    }
+  }
+
+  // =========================
   // LOGOUT
   // =========================
   Future<void> logout() async {
@@ -159,5 +180,17 @@ debugPrint("Login email = ${email.trim()}");
     _userEmail = '';
 
     notifyListeners();
+  }
+
+  // =========================
+  // CHECK IF AUTH IS LOADING
+  // =========================
+  bool get isAuthLoading {
+    // If we have a user but no email/name loaded yet, still loading
+    final user = _auth.currentUser;
+    if (user != null && _userEmail.isEmpty) {
+      return true;
+    }
+    return false;
   }
 }

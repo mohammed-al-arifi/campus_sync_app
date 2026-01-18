@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../providers/auth_provider.dart';
 import '../models/event.dart';
 import '../models/course.dart';
@@ -589,6 +590,25 @@ class _AdminDashboardState
             crossAxisAlignment:
                 CrossAxisAlignment.end,
             children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit, size: 18),
+                    color: Colors.blue,
+                    onPressed: () => _showEditEventDialog(context, event),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete, size: 18),
+                    color: Colors.red,
+                    onPressed: () => _showDeleteEventDialog(context, event),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                ],
+              ),
               Text(
                 DateFormat(
                   'MMM',
@@ -608,6 +628,300 @@ class _AdminDashboardState
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditEventDialog(BuildContext context, Event event) {
+    final titleController = TextEditingController(text: event.title);
+    final timeController = TextEditingController(text: event.time ?? '');
+    final locationController = TextEditingController(text: event.location ?? '');
+    DateTime selectedDate = event.date;
+    String selectedCourse = event.courseCode;
+    String eventType = event.type;
+    TimeOfDay? selectedTime;
+
+    // Parse existing time if available
+    if (event.time != null && event.time!.isNotEmpty) {
+      try {
+        final timeParts = event.time!.split(':');
+        final hour = int.parse(timeParts[0]);
+        final minute = int.parse(timeParts[1].split(' ')[0]);
+        final isPM = event.time!.toUpperCase().contains('PM');
+        selectedTime = TimeOfDay(
+          hour: isPM && hour != 12 ? hour + 12 : (hour == 12 && !isPM ? 0 : hour),
+          minute: minute,
+        );
+      } catch (e) {
+        // If parsing fails, leave as null
+      }
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final courses = context.watch<CourseProvider>().courses;
+            
+            return AlertDialog(
+              title: const Text('تعديل الحدث'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Event Type
+                    const Text('نوع الحدث', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setDialogState(() => eventType = 'محاضرة'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: eventType == 'محاضرة' ? Colors.blue : Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'محاضرة',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: eventType == 'محاضرة' ? Colors.white : Colors.grey,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setDialogState(() => eventType = 'أختبار'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: eventType == 'أختبار' ? Colors.blue : Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'أختبار',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: eventType == 'أختبار' ? Colors.white : Colors.grey,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Title
+                    const Text('عنوان الحدث', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        hintText: 'أدخل عنوان الحدث',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Course Selection
+                    const Text('المادة', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: courses.isNotEmpty && courses.any((c) => c.code == selectedCourse) 
+                          ? selectedCourse 
+                          : (courses.isNotEmpty ? courses.first.code : null),
+                      decoration: const InputDecoration(border: OutlineInputBorder()),
+                      items: courses.map((course) {
+                        return DropdownMenuItem(
+                          value: course.code,
+                          child: Text(course.code),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => selectedCourse = value);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Date Selection
+                    const Text('التاريخ', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: selectedDate,
+                          firstDate: DateTime(2025),
+                          lastDate: DateTime(2027),
+                        );
+                        if (picked != null) {
+                          setDialogState(() => selectedDate = picked);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              DateFormat('MMM dd, yyyy').format(selectedDate),
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                            const Icon(Icons.calendar_today, color: Colors.blue),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Time Selection
+                    const Text('الوقت (إختياري)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: () async {
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: selectedTime ?? TimeOfDay.now(),
+                        );
+                        if (picked != null) {
+                          setDialogState(() {
+                            selectedTime = picked;
+                            final hour = picked.hour > 12 ? picked.hour - 12 : (picked.hour == 0 ? 12 : picked.hour);
+                            final minute = picked.minute.toString().padLeft(2, '0');
+                            final period = picked.hour >= 12 ? 'PM' : 'AM';
+                            timeController.text = '$hour:$minute $period';
+                          });
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              timeController.text.isEmpty 
+                                  ? 'اختر الوقت' 
+                                  : timeController.text,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: timeController.text.isEmpty ? Colors.grey : Colors.black,
+                              ),
+                            ),
+                            const Icon(Icons.access_time, color: Colors.blue),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Location
+                    const Text('المكان (إختياري)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: locationController,
+                      decoration: const InputDecoration(
+                        hintText: 'القاعة 301',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.location_on),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('إلغاء'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    if (titleController.text.trim().isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('أدخل عنوان الحدث')),
+                      );
+                      return;
+                    }
+
+                    final eventProvider = context.read<EventProvider>();
+                    await eventProvider.updateEvent(event.id, {
+                      'title': titleController.text.trim(),
+                      'courseCode': selectedCourse,
+                      'type': eventType,
+                      'date': Timestamp.fromDate(selectedDate),
+                      'time': timeController.text.trim().isEmpty ? null : timeController.text.trim(),
+                      'location': locationController.text.trim().isEmpty ? null : locationController.text.trim(),
+                    });
+                    
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('تم تحديث الحدث'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('حفظ'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showDeleteEventDialog(BuildContext context, Event event) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('حذف الحدث'),
+        content: Text('هل أنت متأكد من حذف "${event.title}"؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () async {
+              await context.read<EventProvider>().deleteEvent(event.id);
+              if (context.mounted) {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('تم حذف الحدث'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            },
+            child: const Text(
+              'حذف',
+              style: TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),

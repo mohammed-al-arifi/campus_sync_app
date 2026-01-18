@@ -47,4 +47,22 @@ class CourseProvider extends ChangeNotifier {
 
     await loadCourses(userId);
   }
+
+  Future<void> updateCourse(String courseId, Map<String, dynamic> updates) async {
+    await _firestore.collection('courses').doc(courseId).update(updates);
+    // Reload courses but we don't have userId here, so we'll need to handle this differently
+    // For now, just notify listeners - caller should reload
+    notifyListeners();
+  }
+
+  Future<void> deleteCourse(String courseId, String? userId) async {
+    await _firestore.collection('courses').doc(courseId).delete();
+    _courses.removeWhere((course) => course.id == courseId);
+    // Reload courses if userId is provided
+    if (userId != null) {
+      await loadCourses(userId);
+    } else {
+      notifyListeners();
+    }
+  }
 }

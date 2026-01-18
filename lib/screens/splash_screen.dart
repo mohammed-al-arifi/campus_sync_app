@@ -94,7 +94,21 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!mounted) return;
 
-    // Navigate directly to Login Screen
+    // Wait for authentication state to be determined
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    
+    // Wait a bit for auth state listener to complete
+    // Check if auth is still loading (user exists but data not loaded)
+    int attempts = 0;
+    while (authProvider.isAuthLoading && attempts < 20) {
+      await Future.delayed(const Duration(milliseconds: 100));
+      attempts++;
+      if (!mounted) return;
+    }
+
+    if (!mounted) return;
+
+    // Navigate based on authentication state
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (context) => Consumer<AuthProvider>(
         builder: (context, authProvider, _) {
@@ -106,8 +120,6 @@ class _SplashScreenState extends State<SplashScreen>
           return const LoginScreen();
         },
       ),),
-
-      
     );
   }
 

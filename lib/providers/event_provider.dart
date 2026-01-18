@@ -35,4 +35,15 @@ class EventProvider extends ChangeNotifier {
 
     await loadEvents();
   }
+
+  Future<void> updateEvent(String eventId, Map<String, dynamic> updates) async {
+    await _firestore.collection('events').doc(eventId).update(updates);
+    await loadEvents();
+  }
+
+  Future<void> deleteEvent(String eventId) async {
+    await _firestore.collection('events').doc(eventId).delete();
+    _events.removeWhere((event) => event.id == eventId);
+    notifyListeners();
+  }
 }

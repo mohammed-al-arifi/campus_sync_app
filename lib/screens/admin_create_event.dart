@@ -412,19 +412,57 @@ class _AdminCreateEventScreenState
                 ),
               ),
               const SizedBox(height: 8),
-              TextField(
-                controller:
-                    _timeController,
-                decoration: InputDecoration(
-                  hintText: '10:00 AM',
-                  border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(
-                          8,
-                        ),
+              GestureDetector(
+                onTap: () async {
+                  TimeOfDay? initialTime;
+                  if (_timeController.text.isNotEmpty) {
+                    try {
+                      final timeParts = _timeController.text.split(':');
+                      final hour = int.parse(timeParts[0]);
+                      final minute = int.parse(timeParts[1].split(' ')[0]);
+                      final isPM = _timeController.text.toUpperCase().contains('PM');
+                      initialTime = TimeOfDay(
+                        hour: isPM && hour != 12 ? hour + 12 : (hour == 12 && !isPM ? 0 : hour),
+                        minute: minute,
+                      );
+                    } catch (e) {
+                      initialTime = TimeOfDay.now();
+                    }
+                  } else {
+                    initialTime = TimeOfDay.now();
+                  }
+                  
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: initialTime,
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      final hour = picked.hour > 12 ? picked.hour - 12 : (picked.hour == 0 ? 12 : picked.hour);
+                      final minute = picked.minute.toString().padLeft(2, '0');
+                      final period = picked.hour >= 12 ? 'PM' : 'AM';
+                      _timeController.text = '$hour:$minute $period';
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade300),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  prefixIcon: const Icon(
-                    Icons.access_time,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _timeController.text.isEmpty ? 'اختر الوقت' : _timeController.text,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: _timeController.text.isEmpty ? Colors.grey : Colors.black,
+                        ),
+                      ),
+                      const Icon(Icons.access_time, color: Colors.blue),
+                    ],
                   ),
                 ),
               ),

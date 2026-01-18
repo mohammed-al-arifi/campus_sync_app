@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/theme_provider.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -62,6 +63,15 @@ class ProfileScreen extends StatelessWidget {
                               color: Colors.grey,
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          TextButton.icon(
+                            onPressed: () => _showEditNameDialog(context, authProvider),
+                            icon: const Icon(Icons.edit, size: 16),
+                            label: const Text('تعديل الاسم'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.blue,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -87,12 +97,18 @@ class ProfileScreen extends StatelessWidget {
                       subtitle: 'English',
                       onTap: () {},
                     ),
-                    _buildSettingsTile(
-                      context,
-                      icon: Icons.dark_mode,
-                      title: 'الوضع الليلي',
-                      subtitle: 'Off',
-                      onTap: () {},
+                    Consumer<ThemeProvider>(
+                      builder: (context, themeProvider, _) {
+                        return _buildSettingsTile(
+                          context,
+                          icon: Icons.dark_mode,
+                          title: 'الوضع الليلي',
+                          subtitle: themeProvider.isDarkMode ? 'On' : 'Off',
+                          onTap: () {
+                            themeProvider.toggleTheme(!themeProvider.isDarkMode);
+                          },
+                        );
+                      },
                     ),
                     const SizedBox(height: 32),
 
@@ -170,29 +186,81 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context, AuthProvider authProvider) {
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('تسجيل خروج'),
-      content: const Text('هل أنت متأكد من تسجيل الخروج؟'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('إلغاء'),
-        ),
-        TextButton(
-          onPressed: () {
-            authProvider.logout();
-            Navigator.pop(context);
-          },
-          child: const Text(
-            'تسجيل خروج',
-            style: TextStyle(color: Colors.red),
+  void _showEditNameDialog(BuildContext context, AuthProvider authProvider) {
+    final nameController = TextEditingController(text: authProvider.userName);
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تعديل الاسم'),
+        content: TextField(
+          controller: nameController,
+          decoration: const InputDecoration(
+            labelText: 'الاسم',
+            border: OutlineInputBorder(),
           ),
+          autofocus: true,
         ),
-      ],
-    ),
-  );
-}}
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () async {
+              if (nameController.text.trim().isNotEmpty) {
+                final success = await authProvider.updateName(nameController.text.trim());
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  if (success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('تم تحديث الاسم بنجاح'),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('فشل تحديث الاسم'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              }
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context, AuthProvider authProvider) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تسجيل خروج'),
+        content: const Text('هل أنت متأكد من تسجيل الخروج؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () {
+              authProvider.logout();
+              Navigator.pop(context);
+            },
+            child: const Text(
+              'تسجيل خروج',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
