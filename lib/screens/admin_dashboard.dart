@@ -84,6 +84,7 @@ class _AdminDashboardState
       ),
       bottomNavigationBar:
           BottomNavigationBar(
+            type: BottomNavigationBarType.fixed,
             selectedItemColor:
                 Colors.blue,
             unselectedItemColor:
@@ -132,10 +133,10 @@ class _AdminDashboardState
         .where((event) => isSameDay(event.date, _selectedDate))
         .toList();
 
-    print('🔥 Total events: ${events.length}');
-    print('🔥 Selected date: $_selectedDate');
-    print('🔥 Today events count: ${todayEvents.length}');
-    print('🔥 Event dates: ${events.map((e) => e.date).toList()}');
+    // print('🔥 Total events: ${events.length}');
+    // print('🔥 Selected date: $_selectedDate');
+    // print('🔥 Today events count: ${todayEvents.length}');
+    // print('🔥 Event dates: ${events.map((e) => e.date).toList()}');
 
     return SafeArea(
       child: SingleChildScrollView(

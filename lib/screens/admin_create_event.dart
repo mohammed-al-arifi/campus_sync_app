@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/event.dart';
-import '../models/course.dart';
+// import '../models/course.dart';
 import 'package:provider/provider.dart';
 import '../providers/event_provider.dart';
 import '../providers/courses_provider.dart';
@@ -236,15 +236,14 @@ class _AdminCreateEventScreenState
                               ),
                         ),
                         child: Text(
-                                                                'أختبار',
+                          'أختبار',
                           textAlign:
                               TextAlign
                                   .center,
                           style: TextStyle(
                             color:
                                 _eventType ==
-                                                                              'أختبار'
-
+                                        'أختبار'
                                     ? Colors.white
                                     : Colors.grey,
                             fontWeight:
@@ -447,7 +446,8 @@ class _AdminCreateEventScreenState
                 controller:
                     _locationController,
                 decoration: InputDecoration(
-                  hintText: 'القاعة 301',
+                  hintText:
+                      'القاعة 301',
                   border: OutlineInputBorder(
                     borderRadius:
                         BorderRadius.circular(
@@ -502,11 +502,14 @@ class _AdminCreateEventScreenState
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton(
-                  onPressed:
-                      () =>
-                          Navigator.pop(
-                            context,
-                          ),
+                  onPressed: () {
+                    _titleController
+                        .clear();
+                    _timeController
+                        .clear();
+                    _locationController
+                        .clear();
+                  },
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius:

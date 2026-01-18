@@ -60,6 +60,34 @@ class _SplashScreenState extends State<SplashScreen>
     _navigateToNext();
   }
 
+// Future<void> _navigateToNext() async {
+
+//   await Future.delayed(const Duration(seconds: 2));
+
+//   if (!mounted) return;
+
+//   final authProvider =
+//       Provider.of<AuthProvider>(context, listen: false);
+
+//   if (authProvider.isLoggedIn) {
+//     Navigator.pushReplacement(
+//       context,
+//       MaterialPageRoute(
+//         builder: (_) => authProvider.isAdmin
+//             ? const AdminDashboard()
+//             : const StudentDashboard(),
+//       ),
+//     );
+//   } else {
+//     Navigator.pushReplacement(
+//       context,
+//       MaterialPageRoute(
+//         builder: (_) => const LoginScreen(),
+//       ),
+//     );
+//   }
+// }
+
   Future<void> _navigateToNext() async {
     // Wait for animation to complete
     await Future.delayed(const Duration(milliseconds: 2000));
