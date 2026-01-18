@@ -39,17 +39,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _validateEmail(String? v) {
     final value = (v ?? '').trim();
-    if (value.isEmpty) return 'Email is required.';
+    if (value.isEmpty) return 'الإيميل مطلوب';
 
     final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
-    if (!emailRegex.hasMatch(value)) return 'Enter a valid email address.';
+    if (!emailRegex.hasMatch(value)) return 'أدخل إيميل صالح ';
     return null;
   }
 
   String? _validatePassword(String? v) {
     final value = v ?? '';
-    if (value.isEmpty) return 'Password is required.';
-    if (value.length < 6) return 'Password must be at least 6 characters.';
+    if (value.isEmpty) return 'كلمة المرور مطلوبة';
+    if (value.length < 6) return 'يجب ان يكون طول كلمة المرور أكبر من او مساوي ل 6 حروف';
     return null;
   }
 
@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!success) {
 
-      _showSnack('Login failed. Check your credentials and role.');
+      _showSnack('تسجيل الدخول فشل ,راجع كلمة المرور والايميل ');
       return;
     }
 
@@ -124,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 20),
 
                     const Text(
-                      'CampusSync',
+                      'منصة تنسيق الجامعة',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -134,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 8),
 
                     const Text(
-                      'Your academic life, synchronized.',
+                      'حياتك الجامعية متزامنة ',
                       style: TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 40),
@@ -200,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
-                        labelText: 'Email Address',
+                        labelText: 'عنوان الايميل',
                         hintText: 'alex@uni.edu',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -219,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onFieldSubmitted:
                           (_) => _isLoading ? null : _handleLogin(),
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: 'كلمة المرور',
                         hintText: 'password123',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -265,7 +265,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 )
                                 : const Text(
-                                  'Sign In',
+                                  'تسجيل الدخول',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -286,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         );
                       },
                       child: Text(
-                        "Don't have an account? Register",
+                        "ليس لديك حساب من قبل ؟ أنشى حساب جديد",
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 14,

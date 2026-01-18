@@ -40,6 +40,9 @@ class _AdminDashboardState
           context
               .read<CourseProvider>()
               .loadCourses(auth.userId);
+          context
+              .read<EventProvider>()
+              .loadEvents();
         });
     // WidgetsBinding.instance
     //     .addPostFrameCallback((_) {
@@ -47,21 +50,18 @@ class _AdminDashboardState
     //           .read<EventProvider>()
     //           .loadEvents();
     //     });
-    Future.microtask(() {
-    Provider.of<EventProvider>(context, listen: false).loadEvents();
-  });
+  //   Future.microtask(() {
+  //   Provider.of<EventProvider>(context, listen: false).loadEvents();
+  // });
     // _events = [];
   }
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
     return Scaffold(
-      body: Consumer<AuthProvider>(
-        builder: (
-          context,
-          authProvider,
-          _,
-        ) {
+      body: Builder(
+        builder: (context) {
           if (_currentIndex == 0) {
             return _buildDashboard(
               context,
@@ -98,21 +98,21 @@ class _AdminDashboardState
             items: const [
               BottomNavigationBarItem(
                 icon: Icon(Icons.home),
-                label: 'Home',
+                label: 'الرئيسية',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.book),
-                label: 'Add Course',
+                label: 'إضافة مواد',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.event),
-                label: 'Add Event',
+                label: 'إضافة أحداث',
               ),
               BottomNavigationBarItem(
                 icon: Icon(
                   Icons.person,
                 ),
-                label: 'Profile',
+                label: 'الملف الشخصي',
               ),
             ],
           ),
@@ -127,21 +127,15 @@ class _AdminDashboardState
         context
             .watch<EventProvider>()
             .events;
-    final todayEvents =
-        events
-            .where(
-              (event) =>
-                  event.date.year ==
-                      _selectedDate
-                          .year &&
-                  event.date.month ==
-                      _selectedDate
-                          .month &&
-                  event.date.day ==
-                      _selectedDate.day,
-            )
-            .toList();
-print(events.map((e) => e.date).toList());
+    
+    final todayEvents = events
+        .where((event) => isSameDay(event.date, _selectedDate))
+        .toList();
+
+    print('🔥 Total events: ${events.length}');
+    print('🔥 Selected date: $_selectedDate');
+    print('🔥 Today events count: ${todayEvents.length}');
+    print('🔥 Event dates: ${events.map((e) => e.date).toList()}');
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -166,7 +160,7 @@ print(events.map((e) => e.date).toList());
                             .start,
                     children: [
                       Text(
-                        'Hi, ${authProvider.userName}',
+                        'مرحبا, ${authProvider.userName}',
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight:
@@ -175,7 +169,7 @@ print(events.map((e) => e.date).toList());
                         ),
                       ),
                       const Text(
-                        "Here's your schedule today",
+                        "ها هو جدولك لليوم",
                         style: TextStyle(
                           fontSize: 14,
                           color:
@@ -300,7 +294,7 @@ print(events.map((e) => e.date).toList());
                         .spaceBetween,
                 children: [
                   Text(
-                    "Today's Schedule",
+                    "جدول اليوم",
                     style:
                         Theme.of(
                               context,
@@ -309,7 +303,7 @@ print(events.map((e) => e.date).toList());
                             .titleLarge,
                   ),
                   Text(
-                    '${todayEvents.length} Events',
+                    '${todayEvents.length} أحداث اليوم',
                     style: TextStyle(
                       fontSize: 12,
                       color:
@@ -341,7 +335,7 @@ print(events.map((e) => e.date).toList());
                   ),
                   child: const Center(
                     child: Text(
-                      'No events scheduled for today',
+                      'لا يوجد أحداث لليوم',
                       style: TextStyle(
                         color:
                             Colors.grey,
@@ -366,7 +360,7 @@ print(events.map((e) => e.date).toList());
 
               // Upcoming Events
               Text(
-                'Up Next',
+                'التالي',
                 style:
                     Theme.of(context)
                         .textTheme
@@ -379,10 +373,12 @@ print(events.map((e) => e.date).toList());
                 children:
                     events
                         .where(
-                          (e) => e.date
-                              .isAfter(
-                                _selectedDate,
-                              ),
+                          (e) {
+                            // Compare dates ignoring time component
+                            final eventDate = DateTime(e.date.year, e.date.month, e.date.day);
+                            final selectedDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+                            return eventDate.isAfter(selectedDate);
+                          },
                         )
                         .take(3)
                         .map((event) {
@@ -405,7 +401,7 @@ print(events.map((e) => e.date).toList());
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Create Event',
+          'إنشاء حدث',
         ),
         elevation: 0,
       ),
@@ -446,8 +442,9 @@ print(events.map((e) => e.date).toList());
             ),
             child: Center(
               child: Text(
-                event.courseCode
-                    .substring(0, 1),
+                event.courseCode.isNotEmpty
+                    ? event.courseCode.substring(0, 1)
+                    : 'E',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight:
@@ -540,15 +537,18 @@ print(events.map((e) => e.date).toList());
                     const SizedBox(
                       width: 4,
                     ),
-                    Text(
-                      event.time ??
-                          'TBD',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color:
-                            Colors
-                                .grey
-                                .shade600,
+                    Flexible(
+                      child: Text(
+                        event.time ??
+                            'TBD',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color:
+                              Colors
+                                  .grey
+                                  .shade600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(
@@ -565,15 +565,18 @@ print(events.map((e) => e.date).toList());
                     const SizedBox(
                       width: 4,
                     ),
-                    Text(
-                      event.location ??
-                          'TBD',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color:
-                            Colors
-                                .grey
-                                .shade600,
+                    Flexible(
+                      child: Text(
+                        event.location ??
+                            'TBD',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color:
+                              Colors
+                                  .grey
+                                  .shade600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -623,17 +626,28 @@ print(events.map((e) => e.date).toList());
         context
             .read<CourseProvider>()
             .courses;
-    final course = courses.firstWhere(
-      (c) => c.code == courseCode,
-      orElse: () => courses.first,
-    );
-    return Color(
-      int.parse(
-        course.color.replaceFirst(
-          '#',
-          '0xff',
+    
+    // Return a default color if courses list is empty
+    if (courses.isEmpty) {
+      return Colors.blue;
+    }
+    
+    try {
+      final course = courses.firstWhere(
+        (c) => c.code == courseCode,
+        orElse: () => courses.first,
+      );
+      return Color(
+        int.parse(
+          course.color.replaceFirst(
+            '#',
+            '0xff',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      // Fallback to default color if parsing fails
+      return Colors.blue;
+    }
   }
 }

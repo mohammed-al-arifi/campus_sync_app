@@ -8,8 +8,9 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: const Text('الملف الشخصي'),
         elevation: 0,
       ),
       body: Consumer<AuthProvider>(
@@ -68,28 +69,28 @@ class ProfileScreen extends StatelessWidget {
 
                     // Profile Settings
                     Text(
-                      'Settings',
+                      'الإعدادات',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
                     _buildSettingsTile(
                       context,
                       icon: Icons.notifications,
-                      title: 'Notifications',
-                      subtitle: 'Manage notification preferences',
+                      title: 'الرسائل',
+                      subtitle: 'تحكم بالرسائل',
                       onTap: () {},
                     ),
                     _buildSettingsTile(
                       context,
                       icon: Icons.language,
-                      title: 'Language',
+                      title: 'اللغة',
                       subtitle: 'English',
                       onTap: () {},
                     ),
                     _buildSettingsTile(
                       context,
                       icon: Icons.dark_mode,
-                      title: 'Dark Mode',
+                      title: 'الوضع الليلي',
                       subtitle: 'Off',
                       onTap: () {},
                     ),
@@ -97,22 +98,22 @@ class ProfileScreen extends StatelessWidget {
 
                     // About Section
                     Text(
-                      'About',
+                      'معلومات عن ',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
                     _buildSettingsTile(
                       context,
                       icon: Icons.info,
-                      title: 'About CampusSync',
-                      subtitle: 'Version 1.0.0',
+                      title: 'التطبيق',
+                      subtitle: 'الإصدار 1.0.0',
                       onTap: () {},
                     ),
                     _buildSettingsTile(
                       context,
                       icon: Icons.privacy_tip,
-                      title: 'Privacy Policy',
-                      subtitle: 'Read our privacy policy',
+                      title: 'سياسة الخصوصية',
+                      subtitle: 'أقراء سياسة الخصوصية لدينا',
                       onTap: () {},
                     ),
                     const SizedBox(height: 32),
@@ -132,7 +133,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         child: const Text(
-                          'Logout',
+                          'تسجيل خروج',
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
@@ -170,25 +171,28 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showLogoutDialog(BuildContext context, AuthProvider authProvider) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('تسجيل خروج'),
+      content: const Text('هل أنت متأكد من تسجيل الخروج؟'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('إلغاء'),
+        ),
+        TextButton(
+          onPressed: () {
+            authProvider.logout();
+            Navigator.pop(context);
+          },
+          child: const Text(
+            'تسجيل خروج',
+            style: TextStyle(color: Colors.red),
           ),
-          TextButton(
-            onPressed: () {
-              authProvider.logout();
-              Navigator.pop(context);
-            },
-            child: const Text('Logout', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
-}
+        ),
+      ],
+    ),
+  );
+}}
+

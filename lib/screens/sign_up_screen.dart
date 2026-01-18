@@ -46,31 +46,31 @@ class _SignupScreenState extends State<SignupScreen> {
 
   String? _validateName(String? v) {
     final value = (v ?? '').trim();
-    if (value.isEmpty) return 'Full name is required.';
-    if (value.length < 3) return 'Name must be at least 3 characters.';
+    if (value.isEmpty) return 'الاسم الكامل مطلوب';
+    if (value.length < 3) return 'طول اسمك يجب ان يتعدى ثلاثة احرف';
     return null;
   }
 
   String? _validateEmail(String? v) {
     final value = (v ?? '').trim();
-    if (value.isEmpty) return 'Email is required.';
+    if (value.isEmpty) return 'الايميل مطلوب';
 
     final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
-    if (!emailRegex.hasMatch(value)) return 'Enter a valid email address.';
+    if (!emailRegex.hasMatch(value)) return 'أدخل ايميل صالح';
     return null;
   }
 
   String? _validatePassword(String? v) {
     final value = v ?? '';
-    if (value.isEmpty) return 'Password is required.';
-    if (value.length < 6) return 'Password must be at least 6 characters.';
+    if (value.isEmpty) return 'كلمة المرور مطلوبة';
+    if (value.length < 6) return 'طول كلمة المرور يجب ان يتعدى 6 احرف';
     return null;
   }
 
   String? _validateConfirmPassword(String? v) {
     final value = v ?? '';
-    if (value.isEmpty) return 'Confirm password is required.';
-    if (value != _passwordController.text) return "Passwords don't match.";
+    if (value.isEmpty) return 'تاكيد كلمة المرور مطلوبة';
+    if (value != _passwordController.text) return "كلمتا المرور غير متطابقات";
     return null;
   }
 
@@ -98,14 +98,14 @@ class _SignupScreenState extends State<SignupScreen> {
 
     if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sign up failed. Please try again.')),
+        const SnackBar(content: Text('إنشاء الحساب فشل , أعد المحاولة')),
       );
       return;
     }
 
    
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Account created successfully ✅')),
+      const SnackBar(content: Text('تم إنشاء الحساب بنجاح ✅')),
     );
 
    
@@ -148,7 +148,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 20),
 
                     const Text(
-                      'CampusSync',
+                      'منصة تنسيق الجامعة',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -158,7 +158,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 8),
 
                     const Text(
-                      'Create your account.',
+                      'أنشى حسابك',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey,
@@ -226,7 +226,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       validator: _validateName,
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
-                        labelText: 'Full Name',
+                        labelText: 'اسمك الكامل',
                         hintText: 'Alex Johnson',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -243,7 +243,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
-                        labelText: 'Email Address',
+                        labelText: 'عنوان الإيميل',
                         hintText: 'alex@uni.edu',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -260,7 +260,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       obscureText: _hidePassword,
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: 'كلمة المرور',
                         hintText: 'password123',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -289,7 +289,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       onFieldSubmitted: (_) =>
                           _isLoading ? null : _handleSignup(),
                       decoration: InputDecoration(
-                        labelText: 'Confirm Password',
+                        labelText: 'تأكيد كلمة المرور',
                         hintText: 'password123',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -333,7 +333,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 ),
                               )
                             : const Text(
-                                'Create Account',
+                                'إنشاء حساب',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -348,7 +348,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Text(
-                        "Already have an account? Sign In",
+                        "لديك حساب بالفعل؟ سجل دخول",
                         style: TextStyle(
                           color: Colors.grey.shade700,
                           fontSize: 14,

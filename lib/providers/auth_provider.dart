@@ -28,6 +28,9 @@ void _listenAuthState() {
     if (user == null) {
       _isLoggedIn = false;
       _userId = '';
+      _isAdmin = false;
+      _userName = '';
+      _userEmail = '';
       notifyListeners();
       return;
     }
@@ -40,7 +43,20 @@ void _listenAuthState() {
     final data = doc.data();
 
     _userName = data?['name'] ?? '';
-    _isAdmin = data?['role'] == 'admin';
+
+    // Check if user is admin by querying the admins collection
+    // This matches the logic in the login() method
+    if (user.email != null) {
+      final adminQuery = await _firestore
+          .collection('admins')
+          .where('email', isEqualTo: user.email!.trim())
+          .limit(1)
+          .get();
+      
+      _isAdmin = adminQuery.docs.isNotEmpty;
+    } else {
+      _isAdmin = false;
+    }
 
     notifyListeners();
   });

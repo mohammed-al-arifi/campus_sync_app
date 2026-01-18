@@ -9,15 +9,17 @@ class EventProvider extends ChangeNotifier {
   List<Event> get events => _events;
 
   Future<void> loadEvents() async {
+    print('🔥 loadEvents() CALLED');
     final snapshot = await _firestore
         .collection('events')
-        .orderBy('date')
+        // .orderBy('date')
         .get();
-
+  print('🔥 docs count: ${snapshot.docs.length}');
     _events = snapshot.docs
         .map((doc) => Event.fromFirestore(doc.data(), doc.id))
         .toList();
 
+  print(_events);
     notifyListeners();
   }
 

@@ -147,7 +147,7 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   children: [
                     Text(
-                      'CampusSync',
+                      'منصة تنسيق الجامعة',
                       style: TextStyle(
                         fontSize: 42,
                         fontWeight: FontWeight.bold,
@@ -157,7 +157,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Your academic life, synchronized.',
+                      'حياتك الجامعية متزامنة',
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade700,

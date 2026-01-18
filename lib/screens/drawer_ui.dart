@@ -34,7 +34,7 @@ class DrawerUi extends StatelessWidget {
                 username,
               ),
               subtitle: Text(
-                'View profile',
+                'عرض الملف الشخصي',
               ),
             ),
           ),
@@ -43,13 +43,13 @@ class DrawerUi extends StatelessWidget {
               Icons.person_add,
             ),
             onTap: () {},
-            title: Text('New group'),
+            title: Text('مجموعة جدبدة'),
           ),
           ListTile(
             leading: Icon(Icons.lock),
             onTap: () {},
             title: Text(
-              'New Secret Chat',
+              'شاشة سرية جديدة',
             ),
           ),
           ListTile(
@@ -57,13 +57,13 @@ class DrawerUi extends StatelessWidget {
               Icons.campaign_outlined,
             ),
             onTap: () {},
-            title: Text('New Channel'),
+            title: Text('قناة جديدة'),
           ),
           Divider(),
           ListTile(
             leading: Icon(Icons.person),
             onTap: () {},
-            title: Text('Contacts'),
+            title: Text('جهات الاتصال'),
           ),
           ListTile(
             leading: Icon(
@@ -71,7 +71,7 @@ class DrawerUi extends StatelessWidget {
             ),
             onTap: () {},
             title: Text(
-              'Saved Massage',
+              'الرسائل المحفوظة',
             ),
           ),
           ListTile(
@@ -79,7 +79,7 @@ class DrawerUi extends StatelessWidget {
               Icons.settings_outlined,
             ),
             onTap: () {},
-            title: Text('Settings'),
+            title: Text('الإعدادات'),
           ),
           Divider(),
           ListTile(
@@ -87,7 +87,7 @@ class DrawerUi extends StatelessWidget {
               Icons.help_outline,
             ),
             onTap: () {},
-            title: Text('App FAQ'),
+            title: Text('الأسئلة المتكررة'),
           ),
         ],
       ),

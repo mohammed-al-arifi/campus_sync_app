@@ -12,26 +12,32 @@ class CoursesScreen extends StatefulWidget {
 }
 
 class _CoursesScreenState extends State<CoursesScreen> {
-  late List<Course> courses;
-
   @override
   void initState() {
     super.initState();
-    final auth = context.read<AuthProvider>();
-  context.read<CourseProvider>().loadCourses(auth.userId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = context.read<AuthProvider>();
+      context.read<CourseProvider>().loadCourses(auth.userId);
+    });
   }
 
-  void _toggleSubscription(int index) {
-    setState(() {
-      courses[index].isSubscribed = !courses[index].isSubscribed;
-    });
+  Future<void> _toggleSubscription(Course course, bool newValue) async {
+    final auth = context.read<AuthProvider>();
+    final courseProvider = context.read<CourseProvider>();
+    await courseProvider.toggleSubscription(
+      auth.userId,
+      course.code,
+      newValue,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final courses = context.watch<CourseProvider>().courses;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Courses'),
+        title: const Text('قائمة المواد'),
         elevation: 0,
       ),
       body: SafeArea(
@@ -42,19 +48,31 @@ class _CoursesScreenState extends State<CoursesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Manage your subscriptions',
+                  'أدر موادك حسب ظهورها في الجدول',
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey,
                   ),
                 ),
                 const SizedBox(height: 16),
-                Column(
-                  children: List.generate(courses.length, (index) {
-                    final course = courses[index];
-                    return _buildCourseCard(course, index);
-                  }),
-                ),
+                if (courses.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24.0),
+                      child: Text(
+                        'لا توجد مواد متاحة',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    children: courses.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final course = entry.value;
+                      return _buildCourseCard(course, index);
+                    }).toList(),
+                  ),
               ],
             ),
           ),
@@ -128,7 +146,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
             scale: 1.2,
             child: Switch(
               value: course.isSubscribed,
-              onChanged: (_) => _toggleSubscription(index),
+              onChanged: (newValue) => _toggleSubscription(course, newValue),
               activeColor: Colors.blue,
             ),
           ),

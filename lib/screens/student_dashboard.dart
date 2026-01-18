@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
+import '../providers/event_provider.dart';
+import '../providers/courses_provider.dart';
 import '../models/course.dart';
 import '../models/event.dart';
 import 'courses_screen.dart';
@@ -25,22 +27,19 @@ class _StudentDashboardState extends State<StudentDashboard> {
     super.initState();
     _selectedDate = DateTime.now();
     _focusedDate = DateTime.now();
-  }
-
-  List<Event> _getEventsForDate(DateTime date) {
-    return mockEvents
-        .where((event) =>
-            event.date.year == date.year &&
-            event.date.month == date.month &&
-            event.date.day == date.day)
-        .toList();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = context.read<AuthProvider>();
+      context.read<CourseProvider>().loadCourses(auth.userId);
+      context.read<EventProvider>().loadEvents();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
     return Scaffold(
-      body: Consumer<AuthProvider>(
-        builder: (context, authProvider, _) {
+      body: Builder(
+        builder: (context) {
           if (_currentIndex == 0) {
             return _buildDashboard(context, authProvider);
           } else if (_currentIndex == 1) {
@@ -63,7 +62,23 @@ class _StudentDashboardState extends State<StudentDashboard> {
   }
 
   Widget _buildDashboard(BuildContext context, AuthProvider authProvider) {
-    final todayEvents = _getEventsForDate(_selectedDate);
+    final events = context.watch<EventProvider>().events;
+    final courses = context.watch<CourseProvider>().courses;
+    
+    // Get list of subscribed course codes
+    final subscribedCourseCodes = courses
+        .where((course) => course.isSubscribed)
+        .map((course) => course.code)
+        .toSet();
+    
+    // Filter events to only show events for subscribed courses
+    final filteredEvents = events
+        .where((event) => subscribedCourseCodes.contains(event.courseCode))
+        .toList();
+    
+    final todayEvents = filteredEvents
+        .where((event) => isSameDay(event.date, _selectedDate))
+        .toList();
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -111,6 +126,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   lastDay: DateTime.utc(2026, 12, 31),
                   focusedDay: _focusedDate,
                   selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
+                  eventLoader: (day) {
+                    return filteredEvents
+                        .where((event) => isSameDay(event.date, day))
+                        .toList();
+                  },
                   onDaySelected: (selectedDay, focusedDay) {
                     setState(() {
                       _selectedDate = selectedDay;
@@ -171,8 +191,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
               ),
               const SizedBox(height: 12),
               Column(
-                children: mockEvents
-                    .where((e) => e.date.isAfter(_selectedDate))
+                children: filteredEvents
+                    .where((e) {
+                      final eventDate = DateTime(e.date.year, e.date.month, e.date.day);
+                      final selectedDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+                      return eventDate.isAfter(selectedDate);
+                    })
                     .take(3)
                     .map((event) {
                   return _buildEventCard(event);
@@ -205,7 +229,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
             ),
             child: Center(
               child: Text(
-                event.courseCode.substring(0, 1),
+                event.courseCode.isNotEmpty
+                    ? event.courseCode.substring(0, 1)
+                    : 'E',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -262,21 +288,27 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   children: [
                     Icon(Icons.access_time, size: 14, color: Colors.grey.shade600),
                     const SizedBox(width: 4),
-                    Text(
-                      event.time ?? 'TBD',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
+                    Flexible(
+                      child: Text(
+                        event.time ?? 'TBD',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Icon(Icons.location_on, size: 14, color: Colors.grey.shade600),
                     const SizedBox(width: 4),
-                    Text(
-                      event.location ?? 'TBD',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
+                    Flexible(
+                      child: Text(
+                        event.location ?? 'TBD',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -309,10 +341,22 @@ class _StudentDashboardState extends State<StudentDashboard> {
   }
 
   Color _getCourseColor(String courseCode) {
-    final course = mockCourses.firstWhere(
-      (c) => c.code == courseCode,
-      orElse: () => mockCourses.first,
-    );
-    return Color(int.parse(course.color.replaceFirst('#', '0xff')));
+    final courses = context.read<CourseProvider>().courses;
+    
+    // Return a default color if courses list is empty
+    if (courses.isEmpty) {
+      return Colors.blue;
+    }
+    
+    try {
+      final course = courses.firstWhere(
+        (c) => c.code == courseCode,
+        orElse: () => courses.first,
+      );
+      return Color(int.parse(course.color.replaceFirst('#', '0xff')));
+    } catch (e) {
+      // Fallback to default color if parsing fails
+      return Colors.blue;
+    }
   }
 }

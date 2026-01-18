@@ -27,7 +27,7 @@ class _AdminCreateEventScreenState
   final _titleController =
       TextEditingController();
   late DateTime _selectedDate;
-  String _eventType = 'Lecture';
+  String _eventType = 'محاضرة';
   String _selectedCourse = '';
   final _timeController =
       TextEditingController();
@@ -69,7 +69,7 @@ class _AdminCreateEventScreenState
       ).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please enter event title',
+            'أدخل عنوان الحدث',
           ),
         ),
       );
@@ -103,7 +103,7 @@ class _AdminCreateEventScreenState
       context,
     ).showSnackBar(
       const SnackBar(
-        content: Text('Done ✅'),
+        content: Text('تم بنجاح ✅'),
         backgroundColor: Colors.green,
         duration: Duration(seconds: 2),
       ),
@@ -134,7 +134,7 @@ class _AdminCreateEventScreenState
                     .start,
             children: [
               const Text(
-                'Create Event',
+                'أنشى حدث',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight:
@@ -147,7 +147,7 @@ class _AdminCreateEventScreenState
 
               // Event Type Selection
               const Text(
-                'Event Type',
+                'نوع الحدث',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight:
@@ -163,7 +163,7 @@ class _AdminCreateEventScreenState
                           () => setState(
                             () =>
                                 _eventType =
-                                    'Lecture',
+                                    'محاضرة',
                           ),
                       child: Container(
                         padding:
@@ -174,7 +174,7 @@ class _AdminCreateEventScreenState
                         decoration: BoxDecoration(
                           color:
                               _eventType ==
-                                      'Lecture'
+                                      'محاضرة'
                                   ? Colors
                                       .blue
                                   : Colors
@@ -186,14 +186,14 @@ class _AdminCreateEventScreenState
                               ),
                         ),
                         child: Text(
-                          'Lecture',
+                          'محاضرة',
                           textAlign:
                               TextAlign
                                   .center,
                           style: TextStyle(
                             color:
                                 _eventType ==
-                                        'Lecture'
+                                        'محاضرة'
                                     ? Colors.white
                                     : Colors.grey,
                             fontWeight:
@@ -213,7 +213,7 @@ class _AdminCreateEventScreenState
                           () => setState(
                             () =>
                                 _eventType =
-                                    'Exam',
+                                    'أختبار',
                           ),
                       child: Container(
                         padding:
@@ -224,7 +224,7 @@ class _AdminCreateEventScreenState
                         decoration: BoxDecoration(
                           color:
                               _eventType ==
-                                      'Exam'
+                                      'أختبار'
                                   ? Colors
                                       .blue
                                   : Colors
@@ -236,14 +236,15 @@ class _AdminCreateEventScreenState
                               ),
                         ),
                         child: Text(
-                          'Exam',
+                                                                'أختبار',
                           textAlign:
                               TextAlign
                                   .center,
                           style: TextStyle(
                             color:
                                 _eventType ==
-                                        'Exam'
+                                                                              'أختبار'
+
                                     ? Colors.white
                                     : Colors.grey,
                             fontWeight:
@@ -262,7 +263,7 @@ class _AdminCreateEventScreenState
 
               // Event Title
               const Text(
-                'Event Title',
+                'عنوان الحدث',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight:
@@ -275,7 +276,7 @@ class _AdminCreateEventScreenState
                     _titleController,
                 decoration: InputDecoration(
                   hintText:
-                      'Enter event title',
+                      'أدخل عنوان الحدث',
                   border: OutlineInputBorder(
                     borderRadius:
                         BorderRadius.circular(
@@ -290,7 +291,7 @@ class _AdminCreateEventScreenState
 
               // Course Selection
               const Text(
-                'Course',
+                'المادة',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight:
@@ -343,7 +344,7 @@ class _AdminCreateEventScreenState
 
               // Date Selection
               const Text(
-                'Date',
+                'التاريخ',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight:
@@ -404,7 +405,7 @@ class _AdminCreateEventScreenState
 
               // Time (Optional)
               const Text(
-                'Time (Optional)',
+                'الوقت (إختياري)',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight:
@@ -434,7 +435,7 @@ class _AdminCreateEventScreenState
 
               // Location (Optional)
               const Text(
-                'Location (Optional)',
+                'المكان (إختياري)',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight:
@@ -446,7 +447,7 @@ class _AdminCreateEventScreenState
                 controller:
                     _locationController,
                 decoration: InputDecoration(
-                  hintText: 'Room 301',
+                  hintText: 'القاعة 301',
                   border: OutlineInputBorder(
                     borderRadius:
                         BorderRadius.circular(
@@ -480,7 +481,7 @@ class _AdminCreateEventScreenState
                     ),
                   ),
                   child: const Text(
-                    'Publish Event',
+                    'أنشر الحدث',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight:
@@ -515,7 +516,7 @@ class _AdminCreateEventScreenState
                     ),
                   ),
                   child: const Text(
-                    'Cancel',
+                    'إلغاء',
                   ),
                 ),
               ),

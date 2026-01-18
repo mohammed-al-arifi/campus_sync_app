@@ -20,16 +20,36 @@ class Event {
   });
 
   factory Event.fromFirestore(Map<String, dynamic> data, String id) {
+    // Helper function to safely convert time field
+    String? parseTime(dynamic value) {
+      if (value == null) return null;
+      if (value is String) return value;
+      if (value is Timestamp) {
+        // If time is stored as Timestamp, format it as time string
+        final dateTime = value.toDate();
+        return '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+      }
+      return value.toString();
+    }
+
+    // Helper function to safely convert location field
+    String? parseLocation(dynamic value) {
+      if (value == null) return null;
+      if (value is String) return value;
+      return value.toString();
+    }
+
     return Event(
       id: id,
-      title: data['title'],
-      courseCode: data['courseCode'],
-      type: data['type'],
+      title: data['title'] ?? 'Untitled Event',
+      courseCode: data['courseCode'] ?? 'N/A',
+      type: data['type'] ?? 'Lecture',
       date: (data['date'] as Timestamp).toDate(),
-      time: data['time'],
-      location: data['location'],
+      time: parseTime(data['time']),
+      location: parseLocation(data['location']),
     );
   }
+
 }
 
 
