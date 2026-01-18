@@ -1,0 +1,528 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../models/event.dart';
+import '../models/course.dart';
+import 'package:provider/provider.dart';
+import '../providers/event_provider.dart';
+import '../providers/courses_provider.dart';
+
+class AdminCreateEventScreen
+    extends StatefulWidget {
+  // final Function(Event) onEventCreated;
+
+  const AdminCreateEventScreen({
+    super.key,
+    // required this.onEventCreated,
+  });
+
+  @override
+  State<AdminCreateEventScreen>
+  createState() =>
+      _AdminCreateEventScreenState();
+}
+
+class _AdminCreateEventScreenState
+    extends
+        State<AdminCreateEventScreen> {
+  final _titleController =
+      TextEditingController();
+  late DateTime _selectedDate;
+  String _eventType = 'Lecture';
+  String _selectedCourse = '';
+  final _timeController =
+      TextEditingController();
+  final _locationController =
+      TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = DateTime.now();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _timeController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  void _selectDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2025),
+      lastDate: DateTime(2027),
+    );
+    if (picked != null) {
+      setState(
+        () => _selectedDate = picked,
+      );
+    }
+  }
+
+  void _publishEvent() {
+    if (_titleController.text.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please enter event title',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final event = Event(
+      id: DateTime.now().toString(),
+      title: _titleController.text,
+      courseCode: _selectedCourse,
+      type: _eventType,
+      date: _selectedDate,
+      time:
+          _timeController
+                  .text
+                  .isNotEmpty
+              ? _timeController.text
+              : null,
+      location:
+          _locationController
+                  .text
+                  .isNotEmpty
+              ? _locationController.text
+              : null,
+    );
+
+    context
+        .read<EventProvider>()
+        .addEvent(event);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(
+      const SnackBar(
+        content: Text('Done ✅'),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final courses =
+        context
+            .watch<CourseProvider>()
+            .courses;
+    if (_selectedCourse.isEmpty &&
+        courses.isNotEmpty) {
+      _selectedCourse =
+          courses.first.code;
+    }
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(
+            16.0,
+          ),
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment
+                    .start,
+            children: [
+              const Text(
+                'Create Event',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight:
+                      FontWeight.bold,
+                ),
+              ),
+              const SizedBox(
+                height: 24,
+              ),
+
+              // Event Type Selection
+              const Text(
+                'Event Type',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap:
+                          () => setState(
+                            () =>
+                                _eventType =
+                                    'Lecture',
+                          ),
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(
+                              vertical:
+                                  12,
+                            ),
+                        decoration: BoxDecoration(
+                          color:
+                              _eventType ==
+                                      'Lecture'
+                                  ? Colors
+                                      .blue
+                                  : Colors
+                                      .grey
+                                      .shade200,
+                          borderRadius:
+                              BorderRadius.circular(
+                                8,
+                              ),
+                        ),
+                        child: Text(
+                          'Lecture',
+                          textAlign:
+                              TextAlign
+                                  .center,
+                          style: TextStyle(
+                            color:
+                                _eventType ==
+                                        'Lecture'
+                                    ? Colors.white
+                                    : Colors.grey,
+                            fontWeight:
+                                FontWeight
+                                    .w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 12,
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap:
+                          () => setState(
+                            () =>
+                                _eventType =
+                                    'Exam',
+                          ),
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(
+                              vertical:
+                                  12,
+                            ),
+                        decoration: BoxDecoration(
+                          color:
+                              _eventType ==
+                                      'Exam'
+                                  ? Colors
+                                      .blue
+                                  : Colors
+                                      .grey
+                                      .shade200,
+                          borderRadius:
+                              BorderRadius.circular(
+                                8,
+                              ),
+                        ),
+                        child: Text(
+                          'Exam',
+                          textAlign:
+                              TextAlign
+                                  .center,
+                          style: TextStyle(
+                            color:
+                                _eventType ==
+                                        'Exam'
+                                    ? Colors.white
+                                    : Colors.grey,
+                            fontWeight:
+                                FontWeight
+                                    .w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 24,
+              ),
+
+              // Event Title
+              const Text(
+                'Event Title',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller:
+                    _titleController,
+                decoration: InputDecoration(
+                  hintText:
+                      'Enter event title',
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(
+                          8,
+                        ),
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 24,
+              ),
+
+              // Course Selection
+              const Text(
+                'Course',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              DropdownButtonFormField<
+                String
+              >(
+                value:
+                    courses.isNotEmpty
+                        ? _selectedCourse
+                        : null,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(
+                          8,
+                        ),
+                  ),
+                ),
+                items:
+                    courses.map((
+                      course,
+                    ) {
+                      return DropdownMenuItem(
+                        value:
+                            course.code,
+                        child: Text(
+                          course.code,
+                        ),
+                      );
+                    }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(
+                      () =>
+                          _selectedCourse =
+                              value,
+                    );
+                  }
+                },
+              ),
+
+              const SizedBox(
+                height: 24,
+              ),
+
+              // Date Selection
+              const Text(
+                'Date',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: _selectDate,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color:
+                          Colors
+                              .grey
+                              .shade300,
+                    ),
+                    borderRadius:
+                        BorderRadius.circular(
+                          8,
+                        ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment:
+                        MainAxisAlignment
+                            .spaceBetween,
+                    children: [
+                      Text(
+                        DateFormat(
+                          'MMM dd, yyyy',
+                        ).format(
+                          _selectedDate,
+                        ),
+                        style:
+                            const TextStyle(
+                              fontSize:
+                                  14,
+                            ),
+                      ),
+                      const Icon(
+                        Icons
+                            .calendar_today,
+                        color:
+                            Colors.blue,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 24,
+              ),
+
+              // Time (Optional)
+              const Text(
+                'Time (Optional)',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller:
+                    _timeController,
+                decoration: InputDecoration(
+                  hintText: '10:00 AM',
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(
+                          8,
+                        ),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.access_time,
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 24,
+              ),
+
+              // Location (Optional)
+              const Text(
+                'Location (Optional)',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight:
+                      FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller:
+                    _locationController,
+                decoration: InputDecoration(
+                  hintText: 'Room 301',
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(
+                          8,
+                        ),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.location_on,
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 32,
+              ),
+
+              // Publish Button
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed:
+                      _publishEvent,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        Colors.blue,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(
+                            8,
+                          ),
+                    ),
+                  ),
+                  child: const Text(
+                    'Publish Event',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight:
+                          FontWeight
+                              .w600,
+                      color:
+                          Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 12,
+              ),
+
+              // Cancel Button
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton(
+                  onPressed:
+                      () =>
+                          Navigator.pop(
+                            context,
+                          ),
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(
+                            8,
+                          ),
+                    ),
+                  ),
+                  child: const Text(
+                    'Cancel',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
