@@ -361,7 +361,7 @@ class _AdminDashboardState
 
               // Upcoming Events
               Text(
-                'التالي',
+                'أحداث قادمة',
                 style:
                     Theme.of(context)
                         .textTheme
