@@ -11,6 +11,7 @@ import '../models/course.dart';
 import 'admin_create_event.dart';
 import 'profile_screen.dart';
 import 'package:campus_sync_app/screens/admin_add_course_screen.dart';
+import '../utils/event_style.dart';
 
 class AdminDashboard
     extends StatefulWidget {
@@ -197,7 +198,7 @@ class _AdminDashboardState
               // Calendar
               Card(
                 elevation: 2,
-                child: TableCalendar(
+                child: TableCalendar<Event>(
                   firstDay:
                       DateTime.utc(
                         2025,
@@ -245,16 +246,13 @@ class _AdminDashboardState
                     });
                   },
 
+                  calendarBuilders: CalendarBuilders<Event>(
+                    markerBuilder: (context, day, dayEvents) {
+                      return buildCalendarEventMarkers(context, dayEvents);
+                    },
+                  ),
+
                   calendarStyle: CalendarStyle(
-                    markerDecoration:
-                        BoxDecoration(
-                          color:
-                              Colors
-                                  .red,
-                          shape:
-                              BoxShape
-                                  .circle,
-                        ),
                     todayDecoration:
                         BoxDecoration(
                           color:
@@ -274,6 +272,7 @@ class _AdminDashboardState
                               BoxShape
                                   .circle,
                         ),
+                    outsideTextStyle: const TextStyle(color: Colors.grey),
                   ),
 
                   headerStyle:

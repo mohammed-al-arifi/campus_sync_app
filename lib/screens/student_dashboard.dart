@@ -9,6 +9,7 @@ import '../models/course.dart';
 import '../models/event.dart';
 import 'courses_screen.dart';
 import 'profile_screen.dart';
+import '../utils/event_style.dart';
 
 class StudentDashboard extends StatefulWidget {
   const StudentDashboard({super.key});
@@ -121,7 +122,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
               // Calendar
               Card(
                 elevation: 2,
-                child: TableCalendar(
+                child: TableCalendar<Event>(
                   firstDay: DateTime.utc(2025, 1, 1),
                   lastDay: DateTime.utc(2026, 12, 31),
                   focusedDay: _focusedDate,
@@ -137,6 +138,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
                       _focusedDate = focusedDay;
                     });
                   },
+                  calendarBuilders: CalendarBuilders<Event>(
+                    markerBuilder: (context, day, dayEvents) {
+                      return buildCalendarEventMarkers(context, dayEvents);
+                    },
+                  ),
                   calendarStyle: CalendarStyle(
                     todayDecoration: BoxDecoration(
                       color: Colors.blue.shade300,
